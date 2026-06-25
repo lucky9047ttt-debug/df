@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>College Assignment Submission Tracker</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#f4f6f9;
+    padding:20px;
+}
+
+.container{
+    max-width:1200px;
+    margin:auto;
+}
+
+h1{
+    text-align:center;
+    color:#333;
+    margin-bottom:20px;
+}
+
+.form-container{
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.1);
+    margin-bottom:20px;
+}
+
+.form-group{
+    margin-bottom:15px;
+}
+
+label{
+    display:block;
+    margin-bottom:5px;
+    font-weight:bold;
+}
+
+input,select{
+    width:100%;
+    padding:10px;
+    border:1px solid #ccc;
+    border-radius:5px;
+}
+
+button{
+    background:#007bff;
+    color:white;
+    border:none;
+    padding:12px 20px;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#0056b3;
+}
+
+.dashboard{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:15px;
+    margin-bottom:20px;
+}
+
+.card{
+    background:white;
+    padding:20px;
+    text-align:center;
+    border-radius:10px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+
+.card h2{
+    margin-bottom:10px;
+}
+
+.total{border-left:5px solid blue;}
+.submitted{border-left:5px solid green;}
+.pending{border-left:5px solid orange;}
+.late{border-left:5px solid red;}
+
+.filter{
+    margin-bottom:20px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    background:white;
+    box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+
+th,td{
+    border:1px solid #ddd;
+    padding:12px;
+    text-align:center;
+}
+
+th{
+    background:#007bff;
+    color:white;
+}
+
+.status-submitted{
+    color:green;
+    font-weight:bold;
+}
+
+.status-pending{
+    color:orange;
+    font-weight:bold;
+}
+
+.status-late{
+    color:red;
+    font-weight:bold;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>College Assignment Submission Tracker</h1>
+
+<div class="dashboard">
+    <div class="card total">
+        <h2>Total</h2>
+        <h3 id="totalCount">0</h3>
+    </div>
+
+    <div class="card submitted">
+        <h2>Submitted</h2>
+        <h3 id="submittedCount">0</h3>
+    </div>
+
+    <div class="card pending">
+        <h2>Pending</h2>
+        <h3 id="pendingCount">0</h3>
+    </div>
+
+    <div class="card late">
+        <h2>Late</h2>
+        <h3 id="lateCount">0</h3>
+    </div>
+</div>
+
+<div class="form-container">
+    <div class="form-group">
+        <label>Assignment Title</label>
+        <input type="text" id="title">
+    </div>
+
+    <div class="form-group">
+        <label>Subject</label>
+        <input type="text" id="subject">
+    </div>
+
+    <div class="form-group">
+        <label>Due Date</label>
+        <input type="date" id="dueDate">
+    </div>
+
+    <div class="form-group">
+        <label>Status</label>
+        <select id="status">
+            <option>Submitted</option>
+            <option>Pending</option>
+            <option>Late</option>
+        </select>
+    </div>
+
+    <button onclick="addAssignment()">Add Assignment</button>
+</div>
+
+<div class="filter">
+    <label><strong>Filter By Subject</strong></label>
+    <select id="filterSubject" onchange="displayAssignments()">
+        <option value="All">All Subjects</option>
+    </select>
+</div>
+
+<table>
+<thead>
+<tr>
+<th>Title</th>
+<th>Subject</th>
+<th>Due Date</th>
+<th>Status</th>
+</tr>
+</thead>
+
+<tbody id="assignmentTable">
+</tbody>
+</table>
+
+</div>
+
+<script>
+
+let assignments = [];
+
+function addAssignment(){
+
+    let title = document.getElementById("title").value;
+    let subject = document.getElementById("subject").value;
+    let dueDate = document.getElementById("dueDate").value;
+    let status = document.getElementById("status").value;
+
+    if(title==="" || subject==="" || dueDate===""){
+        alert("Please fill all fields");
+        return;
+    }
+
+    assignments.push({
+        title,
+        subject,
+        dueDate,
+        status
+    });
+
+    updateSubjects();
+    displayAssignments();
+
+    document.getElementById("title").value="";
+    document.getElementById("subject").value="";
+    document.getElementById("dueDate").value="";
+}
+
+function updateSubjects(){
+
+    let filter = document.getElementById("filterSubject");
+
+    let subjects = [...new Set(assignments.map(a => a.subject))];
+
+    filter.innerHTML =
+    '<option value="All">All Subjects</option>';
+
+    subjects.forEach(subject=>{
+        filter.innerHTML +=
+        `<option value="${subject}">
+            ${subject}
+        </option>`;
+    });
+}
+
+function displayAssignments(){
+
+    let table =
+    document.getElementById("assignmentTable");
+
+    let selected =
+    document.getElementById("filterSubject").value;
+
+    table.innerHTML="";
+
+    let filtered = assignments;
+
+    if(selected!=="All"){
+        filtered =
+        assignments.filter(
+        a=>a.subject===selected
+        );
+    }
+
+    filtered.forEach(a=>{
+
+        let statusClass="";
+
+        if(a.status==="Submitted")
+            statusClass="status-submitted";
+
+        else if(a.status==="Pending")
+            statusClass="status-pending";
+
+        else
+            statusClass="status-late";
+
+        table.innerHTML += `
+        <tr>
+            <td>${a.title}</td>
+            <td>${a.subject}</td>
+            <td>${a.dueDate}</td>
+            <td class="${statusClass}">
+                ${a.status}
+            </td>
+        </tr>`;
+    });
+
+    updateDashboard();
+}
+
+function updateDashboard(){
+
+    document.getElementById("totalCount").innerText =
+    assignments.length;
+
+    document.getElementById("submittedCount").innerText =
+    assignments.filter(
+    a=>a.status==="Submitted").length;
+
+    document.getElementById("pendingCount").innerText =
+    assignments.filter(
+    a=>a.status==="Pending").length;
+
+    document.getElementById("lateCount").innerText =
+    assignments.filter(
+    a=>a.status==="Late").length;
+}
+
+</script>
+
+</body>
+</html>
